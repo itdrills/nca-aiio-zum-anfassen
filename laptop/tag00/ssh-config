@@ -1,0 +1,8 @@
+Host aiio1
+    HostName 172.16.0.182
+Host aiio2
+    HostName 172.16.0.83
+Host aiio1 aiio2
+    User ubuntu
+    IdentityFile ~/.ssh/aiio
+    IdentitiesOnly yes

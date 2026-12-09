@@ -1,0 +1,41 @@
+# NCA-AIIO hands-on – companion repository
+
+Files for the course **NCA-AIIO hands-on** (German: *NCA-AIIO zum Anfassen*), a hands-on preparation for
+the **NVIDIA-Certified Associate: AI Infrastructure and Operations (NCA-AIIO)** exam.
+
+- Course (English): https://itdrills.com
+- Course (German): https://itdrills.de
+
+The course needs no GPU. It runs on two Ubuntu 24.04 VMs and practises every exam domain with real
+tools: measuring CPU, memory and network, working out power, cooling and memory sizing from data
+sheets, RDMA with Soft-RoCE, a BMC emulator with Redfish and IPMI, Slurm with GPUs as generic
+resources, and Kubernetes with NVIDIA's GPU Operator and DCGM exporter on simulated GPUs
+(NVIDIA `nvml-mock`). What cannot be built in a lab is marked as "concept only" in the course and
+practised with calculations and exam-style questions.
+
+This course is not affiliated with NVIDIA and contains no official exam material.
+
+## Layout
+
+Files are sorted by the machine they belong on, then by day. The repository grows with the course;
+it only contains files that a published day actually uses.
+
+| Folder | Day | Topic |
+|---|---|---|
+| `laptop/tag00` | 0 | `ssh-config`: short names `aiio1` and `aiio2` for your own `~/.ssh/config` |
+| `aiio1/tag00`, `aiio2/tag00` | 0 | `hosts`: the lab's `/etc/hosts`; `hosts.debian.tmpl`: the cloud-init template that keeps it after a reboot |
+
+The course text explains every file step by step; the files are not meant as a ready-made setup. You
+create and edit them yourself with `nano`, and this repository is there to compare. Comments and names
+are in German, as in the course. Addresses (`172.16.0.x`) are examples – replace them with your own.
+No keys, tokens or passwords are included.
+
+## Versions (checked 2026-12-09)
+
+Ubuntu 24.04.5 · Docker 29.1.3 (`docker.io`) · kind v0.33.0 · kubectl v1.37.4 · Helm v4.3.3 ·
+crane 0.22.1 · uv 0.13.13 · Python 3.12.3
+
+## License
+
+MIT, except `*/tag00/hosts.debian.tmpl`: it is a modified copy of the cloud-init template
+`hosts.debian.tmpl` and keeps cloud-init's dual license (Apache-2.0 or GPL-3.0).
