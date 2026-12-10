@@ -24,6 +24,7 @@ it only contains files that a published day actually uses.
 |---|---|---|
 | `laptop/tag00` | 0 | `ssh-config`: short names `aiio1` and `aiio2` for your own `~/.ssh/config` |
 | `aiio1/tag00`, `aiio2/tag00` | 0 | `hosts`: the lab's `/etc/hosts`; `hosts.debian.tmpl`: the cloud-init template that keeps it after a reboot |
+| `aiio1/tag01` | 1 | uv project `bestellzettel` (`pyproject.toml`, `uv.lock`: scikit-learn 1.10.0, NumPy 2.5.5) and five small programs on the scikit-learn digits data set: `zettel.py` (an image as a table of numbers), `regel.py` (a hand-written rule), `lernen.py` (decision tree, training vs. test accuracy), `netz.py` (small neural network, loss per epoch), `matmul.py` (CPU matrix multiplication in GFLOP/s) |
 
 The course text explains every file step by step; the files are not meant as a ready-made setup. You
 create and edit them yourself with `nano`, and this repository is there to compare. Comments and names
@@ -34,6 +35,9 @@ No keys, tokens or passwords are included.
 
 Ubuntu 24.04.5 · Docker 29.1.3 (`docker.io`) · kind v0.33.0 · kubectl v1.37.4 · Helm v4.3.3 ·
 crane 0.22.1 · uv 0.13.13 · Python 3.12.3
+
+Day 1 (checked 2026-12-10): scikit-learn 1.10.0 · NumPy 2.5.5 (SciPy 1.18.1). Run the programs inside
+`aiio1/tag01` with `uv run python <file> [argument]`; `uv sync` recreates the exact environment from `uv.lock`.
 
 ## License
 
