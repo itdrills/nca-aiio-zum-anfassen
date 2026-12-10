@@ -29,6 +29,7 @@ it only contains files that a published day actually uses.
 | `aiio1/tag03` | 3 | NVIDIA software stack without a GPU: `ofen.cu` (a tiny CUDA program that prints the CUDA runtime version, the driver's CUDA version and the GPU count or the CUDA error; build it inside `nvcr.io/nvidia/cuda:13.5.1-devel-ubuntu24.04` with `nvcc -o ofen ofen.cu`), `nvidia-container-toolkit.list` (apt source for the NVIDIA Container Toolkit with `signed-by`, goes to `/etc/apt/sources.list.d/`) |
 | `aiio1/tag04` | 4 | GPU vs. CPU: uv project `ofenvergleich` (`pyproject.toml`, `uv.lock`: NumPy 2.5.5, threadpoolctl 3.8.0), `matmul.py` (matrix multiplication: GFLOP/s and arithmetic intensity for a given size and number format, best of three runs), `band.py` (vector addition: memory bandwidth in GB/s, a memory-bound counterpart for the roofline model), `reihe.cu` (a SIMT kernel: one thread per element) and `form.cu` (a Tensor Core kernel with `wmma`, 16 x 16 x 16 in FP16 with FP32 accumulation) – compile them to PTX/SASS for `sm_90` inside the CUDA devel image; they cannot run without a GPU |
 | `aiio1/tag05` | 5 | A GPU server from the inside: `ofenplan.py` (memory rule of thumb: parameters in billions × bytes per parameter → minimum number of GPUs and servers, with input checks; e.g. `python3 ofenplan.py 70 16 80 8` for full fine-tuning of a 70B model on 80 GB GPUs). The simulated GPUs for `nvidia-smi topo -m` come from NVIDIA's `nvml-mock` and need no file from this repository |
+| `aiio1/tag06` | 6 | Power, cooling, building: `rack-rechner.py` (checks a rack of servers against the power and cooling budget, rack units and floor load; prints kW, BTU/h, weight and kg/m², the maximum number of servers per limit, and exits with 1 if a limit is exceeded; e.g. `python3 rack-rechner.py --server 4 --kw 10.2 --kg 130.45 --he 8 --budget-kw 42 --boden 1000` for four DGX H100). Fixed values from NVIDIA's DGX SuperPOD data center design guide: 48 U, empty rack 158 kg, footprint 600 × 1200 mm |
 
 The course text explains every file step by step; the files are not meant as a ready-made setup. You
 create and edit them yourself with `nano`, and this repository is there to compare. Comments and names
@@ -66,6 +67,12 @@ profiles: `docker run -d --name ofen-h100 -v $HOME/aiio/tag05/nvml-mock/profiles
 -e MOCK_NVML_CONFIG=/etc/nvml-mock/config.yaml ghcr.io/nvidia/nvml-mock:0.8.0 sleep infinity`, then
 `docker exec ofen-h100 nvidia-smi topo -m`. All GPU values come from the profile, not from hardware. `ofenplan.py`
 gives a lower bound without activations or KV cache.
+
+Day 6 (checked 2026-12-10): Python 3.12.3 (standard library only, `argparse`) · GNU units 2.23 · lm-sensors 3.6.0
+(Ubuntu packages). `rack-rechner.py` expects kilograms and kilowatts – data sheets often list pounds and BTU/h first;
+convert with e.g. `units -t "287.6 lb" kg` (note: GNU units spells the unit `btu`, not `BTU`). The rack budget and
+floor load you pass in are your data center's values; the course uses 15 kW, 42 kW and 1000 kg/m² as examples.
+Power limits are practised on the simulated GPUs from Day 5 (`nvidia-smi -pl 450` inside the `nvml-mock` container).
 
 ## License
 
