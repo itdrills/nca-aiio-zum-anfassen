@@ -26,6 +26,7 @@ it only contains files that a published day actually uses.
 | `aiio1/tag00`, `aiio2/tag00` | 0 | `hosts`: the lab's `/etc/hosts`; `hosts.debian.tmpl`: the cloud-init template that keeps it after a reboot |
 | `aiio1/tag01` | 1 | uv project `bestellzettel` (`pyproject.toml`, `uv.lock`: scikit-learn 1.10.0, NumPy 2.5.5) and five small programs on the scikit-learn digits data set: `zettel.py` (an image as a table of numbers), `regel.py` (a hand-written rule), `lernen.py` (decision tree, training vs. test accuracy), `netz.py` (small neural network, loss per epoch), `matmul.py` (CPU matrix multiplication in GFLOP/s) |
 | `aiio1/tag02` | 2 | uv project `rezeptbuch` (`pyproject.toml`, `uv.lock`: scikit-learn 1.9.1, NumPy 2.5.5, skl2onnx 1.20.0, ONNX Runtime 1.32.0) and eight programs on training vs. inference: `rezept.py` (train a two-layer network, save a checkpoint), `inhalt.py` (what a checkpoint contains: weights plus Adam optimizer state), `backen.py` (inference with scikit-learn), `export.py` (export to ONNX, FP32), `filiale.py` (inference with ONNX Runtime: latency, throughput, accuracy per batch size), `waage.py` (FP64/FP32/BF16/FP16/FP8 compared), `quant.py` (dynamic INT8 quantization), `drift.py` (shifted test images to show data drift) |
+| `aiio1/tag03` | 3 | NVIDIA software stack without a GPU: `ofen.cu` (a tiny CUDA program that prints the CUDA runtime version, the driver's CUDA version and the GPU count or the CUDA error; build it inside `nvcr.io/nvidia/cuda:13.5.1-devel-ubuntu24.04` with `nvcc -o ofen ofen.cu`), `nvidia-container-toolkit.list` (apt source for the NVIDIA Container Toolkit with `signed-by`, goes to `/etc/apt/sources.list.d/`) |
 
 The course text explains every file step by step; the files are not meant as a ready-made setup. You
 create and edit them yourself with `nano`, and this repository is there to compare. Comments and names
@@ -44,6 +45,11 @@ Day 2 (checked 2026-12-10): scikit-learn 1.9.1 · NumPy 2.5.5 · skl2onnx 1.20.0
 ml-dtypes 0.7.0). scikit-learn 1.10.0 is deliberately not used: skl2onnx 1.20.0 fails to import with it
 (`ImportError: cannot import name 'PassiveAggressiveClassifier'`). Run the programs inside `aiio1/tag02`,
 starting with `uv run python rezept.py 1024`, which also writes `pruefzettel.npz` for the other programs.
+
+Day 3 (checked 2026-12-10): CUDA images `nvcr.io/nvidia/cuda:13.5.1-base-ubuntu24.04` and `-devel-ubuntu24.04`
+(nvcc 13.5.79) · NVIDIA Container Toolkit 1.20.2-1 · optional NGC CLI 5.2.0. Without a GPU, `ofen` reports CUDA
+error 35 (`cudaErrorInsufficientDriver`, no driver) or, with the image's `cuda-compat` libraries on
+`LD_LIBRARY_PATH`, error 100 (`cudaErrorNoDevice`). That is the expected result in this lab.
 
 ## License
 
