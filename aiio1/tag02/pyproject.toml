@@ -1,0 +1,10 @@
+[project]
+name = "rezeptbuch"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy==2.5.5",
+    "onnxruntime==1.32.0",
+    "scikit-learn==1.9.1",
+    "skl2onnx==1.20.0",
+]
