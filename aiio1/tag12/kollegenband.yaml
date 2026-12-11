@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kollegenband
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kollegenband
+  template:
+    metadata:
+      labels:
+        app: kollegenband
+    spec:
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
+      nodeSelector:
+        nvidia.com/gpu.product: H100
+      containers:
+        - name: band
+          image: nvcr.io/nvidia/cuda:13.5.1-base-ubuntu24.04
+          command: ["sleep", "infinity"]
+          resources:
+            limits:
+              nvidia.com/gpu: 1

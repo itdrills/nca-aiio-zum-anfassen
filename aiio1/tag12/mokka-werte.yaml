@@ -1,0 +1,4 @@
+gpu:
+  profile: h100
+nodeSelector:
+  backhalle: ofenhalle

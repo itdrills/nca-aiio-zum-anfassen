@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: brezelband
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: brezelband
+  template:
+    metadata:
+      labels:
+        app: brezelband
+    spec:
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
+      nodeSelector:
+        nvidia.com/gpu.product: NVIDIA-H100-80GB-HBM3
+      containers:
+        - name: band
+          image: nvcr.io/nvidia/cuda:13.5.1-base-ubuntu24.04
+          command: ["sleep", "infinity"]
+          resources:
+            limits:
+              nvidia.com/gpu: 2
