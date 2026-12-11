@@ -4,10 +4,10 @@ Files for the course **AI Infrastructure and Operations: NCA-AIIO Exam Prep** (G
 -Betrieb: Vorbereitung auf die NCA-AIIO*; formerly *NCA-AIIO hands-on* / *NCA-AIIO zum Anfassen*) by ITDrills, a
 hands-on preparation for the **NVIDIA-Certified Associate: AI Infrastructure and Operations (NCA-AIIO)** exam.
 
-The course will be published soon on itdrills.de (German) and itdrills.com (English):
+The course is free to read on itdrills.com (English) and itdrills.de (German):
 
-- Course (English): `https://itdrills.com/books/nca-aiio` (link goes live with the course)
-- Course (German): `https://itdrills.de/buecher/nca-aiio` (link goes live with the course)
+- Course (English): https://itdrills.com/books/nca-aiio
+- Course (German): https://itdrills.de/buecher/nca-aiio
 
 The course needs no GPU. It runs on two Ubuntu 24.04 VMs and practises every exam domain with real
 tools: measuring CPU, memory and network, working out power, cooling and memory sizing from data
