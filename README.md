@@ -35,6 +35,7 @@ it only contains files that a published day actually uses.
 | `aiio1/tag09` | 9 | Scaling, SuperPOD, on-prem vs. cloud: `checkpoint.py` (checkpoint size from parameters × bytes per parameter, default 16 for mixed-precision training with Adam, and the time training stands still while it is written at a given storage rate; e.g. `python3 checkpoint.py --mrd 70 --gbs 20` gives 1120 GB and 56 s) and `tco.py` (cost per *used* GPU hour of an owned server from purchase price, service life, power, PUE, electricity price and utilisation, compared with a cloud price per GPU hour, plus the break-even utilisation; all prices are your own assumptions). Both exit with 1 on invalid values and 2 if a required option is missing. The `fio` measurements use the Ubuntu package and need no file from this repository |
 | `aiio1/tag10`, `aiio2/tag10` | 10 | Managing and monitoring the data center: on aiio2 two BMC simulators – OpenIPMI's `ipmi_sim` (`ofen.sdrs`: sensor data records for a GPU and an inlet temperature sensor, compile with `sdrcomp -o ofen.bsdr ofen.sdrs` and copy to `/var/lib/ipmi_sim/ofen01/sdr.20.main`; `lan.conf`: LAN channel on the lab address only, UDP 623, one admin user; `ofen.emu`: BMC, SEL and sensors with thresholds 80/87/95 °C; `schalttafel.sh`: power switch called by `ipmi_sim`; start with `sudo ipmi_sim -c lan.conf -f ofen.emu -s /var/lib`) and sushy-tools' Redfish emulator (`emulator.conf`: fake driver with two systems `ofen01`/`ofen02`, basic auth from an htpasswd file you create with `htpasswd -B -c hausmeister.htpasswd hausmeister`); on aiio1 `ofenwaechter.py` (reads the temperature sensors with `ipmitool -E` and exits with 0 OK, 1 warning, 2 critical, 3 unknown) |
 | `aiio1/tag11` | 11 | Distributing jobs with Slurm: `slurm.conf` (cluster `baeckerei`, controller and accounting on aiio1, nodes aiio1 and aiio2 with four GPUs each as GRES, partitions `backen` (10 min) and `probe` (1 min), `DefMemPerCPU=500`, accounting with `gres/gpu`; identical on both VMs), `gres.conf` (GPUs as placeholder character devices `/var/lib/ofen/nvidia[0-3]`, create them with `sudo mknod -m 666 /var/lib/ofen/nvidiaN c 195 N` – no GPU needed), `slurmdbd.conf` (goes to `/etc/slurm/` on aiio1, owner `slurm`, mode 600; contains the lab-only database password), `ofenauftrag.sh` (batch job with `--gres=gpu:h100:2` that prints `CUDA_VISIBLE_DEVICES`) |
+| `aiio1/tag12` | 12 | Distributing jobs with Kubernetes: `backhalle.yaml` (kind cluster `baeckerei` with a control plane and two labelled workers, `backhalle=ofenhalle` and `backhalle=teigkueche`), `mokka-werte.yaml` (Helm values for NVIDIA's `nvml-mock` 0.8.0: profile `h100`, only on the `ofenhalle` node), `operator-werte.yaml` (Helm values for the NVIDIA GPU Operator v26.7.3 on `nvml-mock`, unchanged from NVIDIA's guide), `ofenprobe.yaml` (pod with `nvidia.com/gpu: 2`), `brezelband.yaml` (deployment with two GPUs per pod, toleration for the `nvidia.com/gpu` taint and a `nodeSelector` on the GFD label `nvidia.com/gpu.product`), `grossauftrag.yaml` (9 GPUs – stays pending), `halber-ofen.yaml` and `ungleich.yaml` (rejected on purpose: `0.5` GPUs, requests ≠ limits), `kollegenband.yaml` (deliberately broken for the diagnosis exercise: `nodeSelector` `H100` instead of `NVIDIA-H100-80GB-HBM3`) |
 
 The course text explains every file step by step; the files are not meant as a ready-made setup. You
 create and edit them yourself with `nano`, and this repository is there to compare. Comments and names
@@ -108,7 +109,17 @@ creates its own key, which gives "Invalid credential"). Without `File=` in `gres
 ("Ignoring file-less GPU") and marks the nodes invalid. Without slurmdbd, `sbatch` jobs stayed pending with
 `InvalidAccount` in our tests, so accounting is part of the setup. Enroot/Pyxis are concept only.
 
+Day 12 (checked 2026-12-11): kind v0.33.0 (node image `kindest/node:v1.37.0`) · kubectl v1.37.4 · Helm v4.3.3 · NVIDIA
+`nvml-mock` 0.8.0 (chart from Day 5) · NVIDIA GPU Operator v26.7.3 (`helm repo add nvidia https://helm.ngc.nvidia.com/nvidia`;
+brings k8s-device-plugin v0.20.2, Node Feature Discovery v0.20.1, dcgm-exporter 4.7.0-4.9.0-distroless) · CUDA image
+`nvcr.io/nvidia/cuda:13.5.1-base-ubuntu24.04`. Install the operator with `-f operator-werte.yaml`, not with `--set`, and
+avoid v26.7.1/v26.7.2 with `nvml-mock` (NVIDIA's guide explains both). `kind load docker-image` failed for the
+multi-platform `nvml-mock` image with Docker 29 (`content digest … not found` for the arm64 variant that was never
+pulled); let the node pull the image instead. Kueue and Run:ai are concept only.
+
 ## License
 
 MIT, except `*/tag00/hosts.debian.tmpl`: it is a modified copy of the cloud-init template
-`hosts.debian.tmpl` and keeps cloud-init's dual license (Apache-2.0 or GPL-3.0).
+`hosts.debian.tmpl` and keeps cloud-init's dual license (Apache-2.0 or GPL-3.0), and `aiio1/tag12/operator-werte.yaml`:
+it is copied from NVIDIA's k8s-test-infra documentation (`docs/guides/gpu-operator.md`, tag v0.8.0) and keeps its
+Apache-2.0 license.
