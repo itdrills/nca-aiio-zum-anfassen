@@ -1,0 +1,9 @@
+grafana:
+  adminPassword: ofen-labor-13
+nodeExporter:
+  enabled: false
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    scrapeInterval: 15s
+    evaluationInterval: 15s

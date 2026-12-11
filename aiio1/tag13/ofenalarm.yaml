@@ -1,0 +1,25 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ofenalarm
+  namespace: leitstand
+  labels:
+    release: leitstand
+spec:
+  groups:
+    - name: ofen
+      rules:
+        - alert: OfenSpeicherVoll
+          expr: DCGM_FI_DEV_FB_USED_BYTES / (DCGM_FI_DEV_FB_USED_BYTES + DCGM_FI_DEV_FB_FREE_BYTES) > 0.9
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "GPU {{ $labels.gpu }} ({{ $labels.UUID }}): Speicher über 90 %"
+        - alert: OfenZuHeiss
+          expr: DCGM_FI_DEV_GPU_TEMP_CELSIUS > 85
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "GPU {{ $labels.gpu }} ({{ $labels.UUID }}): {{ $value }} °C"
