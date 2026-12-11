@@ -30,6 +30,7 @@ it only contains files that a published day actually uses.
 | `aiio1/tag04` | 4 | GPU vs. CPU: uv project `ofenvergleich` (`pyproject.toml`, `uv.lock`: NumPy 2.5.5, threadpoolctl 3.8.0), `matmul.py` (matrix multiplication: GFLOP/s and arithmetic intensity for a given size and number format, best of three runs), `band.py` (vector addition: memory bandwidth in GB/s, a memory-bound counterpart for the roofline model), `reihe.cu` (a SIMT kernel: one thread per element) and `form.cu` (a Tensor Core kernel with `wmma`, 16 x 16 x 16 in FP16 with FP32 accumulation) – compile them to PTX/SASS for `sm_90` inside the CUDA devel image; they cannot run without a GPU |
 | `aiio1/tag05` | 5 | A GPU server from the inside: `ofenplan.py` (memory rule of thumb: parameters in billions × bytes per parameter → minimum number of GPUs and servers, with input checks; e.g. `python3 ofenplan.py 70 16 80 8` for full fine-tuning of a 70B model on 80 GB GPUs). The simulated GPUs for `nvidia-smi topo -m` come from NVIDIA's `nvml-mock` and need no file from this repository |
 | `aiio1/tag06` | 6 | Power, cooling, building: `rack-rechner.py` (checks a rack of servers against the power and cooling budget, rack units and floor load; prints kW, BTU/h, weight and kg/m², the maximum number of servers per limit, and exits with 1 if a limit is exceeded; e.g. `python3 rack-rechner.py --server 4 --kw 10.2 --kg 130.45 --he 8 --budget-kw 42 --boden 1000` for four DGX H100). Fixed values from NVIDIA's DGX SuperPOD data center design guide: 48 U, empty rack 158 kg, footprint 600 × 1200 mm |
+| `aiio1/tag07` | 7 | Networks for AI workloads: `teigprobe.py` (ring all-reduce estimate: each GPU sends S × 2(n−1)/n; prints the factor, the data sent per GPU and the minimum time for a given gradient size, GPU count and bandwidth per GPU; exits with 1 or 2 on invalid input; e.g. `python3 teigprobe.py --gb 14 --gpus 8 --gbit 400` for a 7B model in FP16 on eight GPUs with one 400 Gb/s NIC each). Soft-RoCE (`rdma_rxe`), `iperf3` and `perftest` are Ubuntu packages and need no file from this repository |
 
 The course text explains every file step by step; the files are not meant as a ready-made setup. You
 create and edit them yourself with `nano`, and this repository is there to compare. Comments and names
@@ -73,6 +74,12 @@ Day 6 (checked 2026-12-10): Python 3.12.3 (standard library only, `argparse`) ·
 convert with e.g. `units -t "287.6 lb" kg` (note: GNU units spells the unit `btu`, not `BTU`). The rack budget and
 floor load you pass in are your data center's values; the course uses 15 kW, 42 kW and 1000 kg/m² as examples.
 Power limits are practised on the simulated GPUs from Day 5 (`nvidia-smi -pl 450` inside the `nvml-mock` container).
+
+Day 7 (checked 2026-12-10): Ubuntu kernel 6.8.0-155 with `linux-modules-extra-$(uname -r)` (for `rdma_rxe`) ·
+rdma-core / ibverbs-utils 50.0 · perftest 24.01.0 (`ib_write_bw` reports version 6.20) · iperf3 3.16 · Python 3.12.3
+(standard library only). Soft-RoCE emulates an RDMA NIC in the kernel: the tools and packets are real (RoCE v2 = UDP
+port 4791, `active_mtu 1024` on a 1500-byte Ethernet MTU), the bandwidth is not – in the course lab it was about ten
+times lower than TCP. `teigprobe.py` gives a bandwidth-only lower bound without latency or overlap.
 
 ## License
 
