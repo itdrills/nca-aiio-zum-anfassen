@@ -1,0 +1,18 @@
+# ipmi_sim: Aufbau des Hausmeisters von ofen01 (BMC, Ereignisprotokoll, zwei Sensoren)
+mc_setbmc 0x20
+mc_add 0x20 0 no-device-sdrs 0x23 9 8 0x9f 0x1291 0xf02 persist_sdr
+sel_enable 0x20 1000 0x0a
+
+# Sensor 1: GPU0 Temp, Startwert 45 °C, Schwellen 95 / 87 / 80
+sensor_add 0x20 0 1 0x01 0x01
+sensor_set_value 0x20 0 1 45 0
+sensor_set_threshold 0x20 0 1 settable 111000 95 87 80 00 00 00
+sensor_set_event_support 0x20 0 1 enable scanning per-state 000111111000000 000111111000000 000111111000000 000111111000000
+
+# Sensor 2: Inlet Temp, Startwert 24 °C, Schwellen 45 / 40 / 35
+sensor_add 0x20 0 2 0x01 0x01
+sensor_set_value 0x20 0 2 24 0
+sensor_set_threshold 0x20 0 2 settable 111000 45 40 35 00 00 00
+sensor_set_event_support 0x20 0 2 enable scanning per-state 000111111000000 000111111000000 000111111000000 000111111000000
+
+mc_enable 0x20
