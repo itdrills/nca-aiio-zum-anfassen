@@ -1,0 +1,44 @@
+# Sensor-Beschreibungen (SDR) für den Hausmeister von ofen01
+# Sensor 1: Temperatur der GPU 0
+sdr type 1
+	sensor_owner_id		0x20
+	sensor_owner_lun	0
+	channel_number		0
+	sensor_number		1
+	entity_id		11
+	entity_instance		1
+	sensor_type		Temperature
+	event_reading_type_code	1
+	base_unit		degrees_C
+	m			1
+	sensor_threshold_access	readable
+	unc_thrsh_readable	true
+	uc_thrsh_readable	true
+	unr_thrsh_readable	true
+	unc_thresh		80
+	uc_thresh		87
+	unr_thresh		95
+	id_string		"GPU0 Temp"
+endsdr
+
+# Sensor 2: Temperatur der Zuluft
+sdr type 1
+	sensor_owner_id		0x20
+	sensor_owner_lun	0
+	channel_number		0
+	sensor_number		2
+	entity_id		external_environment
+	entity_instance		1
+	sensor_type		Temperature
+	event_reading_type_code	1
+	base_unit		degrees_C
+	m			1
+	sensor_threshold_access	readable
+	unc_thrsh_readable	true
+	uc_thrsh_readable	true
+	unr_thrsh_readable	true
+	unc_thresh		35
+	uc_thresh		40
+	unr_thresh		45
+	id_string		"Inlet Temp"
+endsdr
