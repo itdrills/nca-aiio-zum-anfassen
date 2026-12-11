@@ -36,6 +36,7 @@ it only contains files that a published day actually uses.
 | `aiio1/tag10`, `aiio2/tag10` | 10 | Managing and monitoring the data center: on aiio2 two BMC simulators – OpenIPMI's `ipmi_sim` (`ofen.sdrs`: sensor data records for a GPU and an inlet temperature sensor, compile with `sdrcomp -o ofen.bsdr ofen.sdrs` and copy to `/var/lib/ipmi_sim/ofen01/sdr.20.main`; `lan.conf`: LAN channel on the lab address only, UDP 623, one admin user; `ofen.emu`: BMC, SEL and sensors with thresholds 80/87/95 °C; `schalttafel.sh`: power switch called by `ipmi_sim`; start with `sudo ipmi_sim -c lan.conf -f ofen.emu -s /var/lib`) and sushy-tools' Redfish emulator (`emulator.conf`: fake driver with two systems `ofen01`/`ofen02`, basic auth from an htpasswd file you create with `htpasswd -B -c hausmeister.htpasswd hausmeister`); on aiio1 `ofenwaechter.py` (reads the temperature sensors with `ipmitool -E` and exits with 0 OK, 1 warning, 2 critical, 3 unknown) |
 | `aiio1/tag11` | 11 | Distributing jobs with Slurm: `slurm.conf` (cluster `baeckerei`, controller and accounting on aiio1, nodes aiio1 and aiio2 with four GPUs each as GRES, partitions `backen` (10 min) and `probe` (1 min), `DefMemPerCPU=500`, accounting with `gres/gpu`; identical on both VMs), `gres.conf` (GPUs as placeholder character devices `/var/lib/ofen/nvidia[0-3]`, create them with `sudo mknod -m 666 /var/lib/ofen/nvidiaN c 195 N` – no GPU needed), `slurmdbd.conf` (goes to `/etc/slurm/` on aiio1, owner `slurm`, mode 600; contains the lab-only database password), `ofenauftrag.sh` (batch job with `--gres=gpu:h100:2` that prints `CUDA_VISIBLE_DEVICES`) |
 | `aiio1/tag12` | 12 | Distributing jobs with Kubernetes: `backhalle.yaml` (kind cluster `baeckerei` with a control plane and two labelled workers, `backhalle=ofenhalle` and `backhalle=teigkueche`), `mokka-werte.yaml` (Helm values for NVIDIA's `nvml-mock` 0.8.0: profile `h100`, only on the `ofenhalle` node), `operator-werte.yaml` (Helm values for the NVIDIA GPU Operator v26.7.3 on `nvml-mock`, unchanged from NVIDIA's guide), `ofenprobe.yaml` (pod with `nvidia.com/gpu: 2`), `brezelband.yaml` (deployment with two GPUs per pod, toleration for the `nvidia.com/gpu` taint and a `nodeSelector` on the GFD label `nvidia.com/gpu.product`), `grossauftrag.yaml` (9 GPUs – stays pending), `halber-ofen.yaml` and `ungleich.yaml` (rejected on purpose: `0.5` GPUs, requests ≠ limits), `kollegenband.yaml` (deliberately broken for the diagnosis exercise: `nodeSelector` `H100` instead of `NVIDIA-H100-80GB-HBM3`) |
+| `aiio1/tag13` | 13 | Monitoring and sharing GPUs: `leitstand-werte.yaml` (Helm values for kube-prometheus-stack 95.0.0 as release `leitstand`: Grafana admin password for the lab only, node-exporter off, 2-day retention, 15 s scrape/evaluation), `operator-werte.yaml` (GPU Operator values from Day 12 plus `dcgmExporter.serviceMonitor.additionalLabels.release: leitstand`, so Prometheus picks up the DCGM exporter), `operator-werte-zeitscheiben.yaml` (the same with `devicePlugin.config` pointing to the time-slicing ConfigMap), `zeitscheiben.yaml` (time-slicing ConfigMap, 4 replicas per GPU), `ofenalarm.yaml` (PrometheusRule: framebuffer used/(used+free) > 0.9 and GPU temperature > 85 °C, each for 1 minute), `teigband.yaml` (10 pods with one GPU each on 8 time-sliced GPUs), `brezelband.yaml` (Day 12 deployment with `nodeSelector` `NVIDIA-H100-80GB-HBM3-SHARED`) |
 
 The course text explains every file step by step; the files are not meant as a ready-made setup. You
 create and edit them yourself with `nano`, and this repository is there to compare. Comments and names
@@ -117,9 +118,19 @@ avoid v26.7.1/v26.7.2 with `nvml-mock` (NVIDIA's guide explains both). `kind loa
 multi-platform `nvml-mock` image with Docker 29 (`content digest … not found` for the arm64 variant that was never
 pulled); let the node pull the image instead. Kueue and Run:ai are concept only.
 
+Day 13 (checked 2026-12-11): kube-prometheus-stack 95.0.0 (`helm repo add prometheus-community https://prometheus-community.github.io/helm-charts`;
+Prometheus v3.16.0, Alertmanager v0.35.1, Grafana 13.4.0) · NVIDIA Grafana dashboard from dcgm-exporter tag 4.9.0
+(`https://raw.githubusercontent.com/NVIDIA/dcgm-exporter/4.9.0/grafana/dcgm-exporter-dashboard.json`, SHA-256
+`04ef4af90c955025c6c442f1f79a67c125d8ac84df8da72f6857ffada50dc4df`; not copied here, load it as a ConfigMap labelled
+`grafana_dashboard=1`). If the GPU Operator was installed before the ServiceMonitor CRD existed, restart the operator once
+so it creates the ServiceMonitor. The operator does not watch the time-slicing ConfigMap: after changing it, restart the
+`nvidia-device-plugin-daemonset` and `gpu-feature-discovery` DaemonSets. MIG is shown at runtime inside `nvml-mock` only
+(visible, not allocatable); MPS, vGPU and passthrough are concept only.
+
 ## License
 
 MIT, except `*/tag00/hosts.debian.tmpl`: it is a modified copy of the cloud-init template
 `hosts.debian.tmpl` and keeps cloud-init's dual license (Apache-2.0 or GPL-3.0), and `aiio1/tag12/operator-werte.yaml`:
 it is copied from NVIDIA's k8s-test-infra documentation (`docs/guides/gpu-operator.md`, tag v0.8.0) and keeps its
-Apache-2.0 license.
+Apache-2.0 license; `aiio1/tag13/operator-werte.yaml` and `aiio1/tag13/operator-werte-zeitscheiben.yaml` are modified versions of that file
+(ServiceMonitor label, time-slicing config) under the same Apache-2.0 license.
