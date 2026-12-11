@@ -34,12 +34,14 @@ it only contains files that a published day actually uses.
 | `aiio1/tag08` | 8 | Fast network options and DPUs: `fattree.py` (sizes a two-tier, non-blocking fat-tree: leaf and spine switches and cables for a given number of GPU ports and switch radix; exits with 1 if the ports do not fit into two tiers or the input is invalid, 2 if `--ports` is missing; e.g. `python3 fattree.py --ports 1016` gives 32 leaf and 16 spine switches with 64-port switches, as in NVIDIA's DGX SuperPOD H100 reference architecture for four scalable units). The WireGuard tunnel, `openssl speed` and `ethtool` steps use Ubuntu packages and need no file from this repository; the WireGuard keys are generated in the lab and never stored here |
 | `aiio1/tag09` | 9 | Scaling, SuperPOD, on-prem vs. cloud: `checkpoint.py` (checkpoint size from parameters × bytes per parameter, default 16 for mixed-precision training with Adam, and the time training stands still while it is written at a given storage rate; e.g. `python3 checkpoint.py --mrd 70 --gbs 20` gives 1120 GB and 56 s) and `tco.py` (cost per *used* GPU hour of an owned server from purchase price, service life, power, PUE, electricity price and utilisation, compared with a cloud price per GPU hour, plus the break-even utilisation; all prices are your own assumptions). Both exit with 1 on invalid values and 2 if a required option is missing. The `fio` measurements use the Ubuntu package and need no file from this repository |
 | `aiio1/tag10`, `aiio2/tag10` | 10 | Managing and monitoring the data center: on aiio2 two BMC simulators – OpenIPMI's `ipmi_sim` (`ofen.sdrs`: sensor data records for a GPU and an inlet temperature sensor, compile with `sdrcomp -o ofen.bsdr ofen.sdrs` and copy to `/var/lib/ipmi_sim/ofen01/sdr.20.main`; `lan.conf`: LAN channel on the lab address only, UDP 623, one admin user; `ofen.emu`: BMC, SEL and sensors with thresholds 80/87/95 °C; `schalttafel.sh`: power switch called by `ipmi_sim`; start with `sudo ipmi_sim -c lan.conf -f ofen.emu -s /var/lib`) and sushy-tools' Redfish emulator (`emulator.conf`: fake driver with two systems `ofen01`/`ofen02`, basic auth from an htpasswd file you create with `htpasswd -B -c hausmeister.htpasswd hausmeister`); on aiio1 `ofenwaechter.py` (reads the temperature sensors with `ipmitool -E` and exits with 0 OK, 1 warning, 2 critical, 3 unknown) |
+| `aiio1/tag11` | 11 | Distributing jobs with Slurm: `slurm.conf` (cluster `baeckerei`, controller and accounting on aiio1, nodes aiio1 and aiio2 with four GPUs each as GRES, partitions `backen` (10 min) and `probe` (1 min), `DefMemPerCPU=500`, accounting with `gres/gpu`; identical on both VMs), `gres.conf` (GPUs as placeholder character devices `/var/lib/ofen/nvidia[0-3]`, create them with `sudo mknod -m 666 /var/lib/ofen/nvidiaN c 195 N` – no GPU needed), `slurmdbd.conf` (goes to `/etc/slurm/` on aiio1, owner `slurm`, mode 600; contains the lab-only database password), `ofenauftrag.sh` (batch job with `--gres=gpu:h100:2` that prints `CUDA_VISIBLE_DEVICES`) |
 
 The course text explains every file step by step; the files are not meant as a ready-made setup. You
 create and edit them yourself with `nano`, and this repository is there to compare. Comments and names
 are in German, as in the course. Addresses (`172.16.0.x`) are examples – replace them with your own.
-No keys or tokens are included. The only password is the lab-only example `ofen-labor-10` for the Day 10 BMC
-simulators (`aiio2/tag10/lan.conf`, and the htpasswd file you create) – never reuse it on a real BMC.
+No keys or tokens are included. The only passwords are lab-only examples: `ofen-labor-10` for the Day 10 BMC
+simulators (`aiio2/tag10/lan.conf`, and the htpasswd file you create) and `kontobuch-labor-11` for the Day 11
+Slurm accounting database (`aiio1/tag11/slurmdbd.conf`) – never reuse them anywhere real.
 
 ## Versions (checked 2026-12-09)
 
@@ -99,6 +101,12 @@ venv: `python3 -m venv ~/aiio/tag10/redfish`, then `~/aiio/tag10/redfish/bin/pip
 2.4.58 (`htpasswd`) · Python 3.12.3. The old simulator only speaks IPMI cipher suite 3 (`ipmitool -I lanplus -C 3 …`);
 `-C 17` fails with "invalid authentication algorithm". On real BMCs use 17. Both simulators listen on aiio2's lab
 address only (172.16.0.83) – adjust `lan.conf` and `emulator.conf` to yours. Base Command Manager is concept only.
+
+Day 11 (checked 2026-12-11): Slurm 23.11.4 (Ubuntu packages `slurmctld`, `slurmd`, `slurmdbd`, `slurm-client`,
+23.11.4-1.2ubuntu5) · munge 0.5.15 · MariaDB 10.11.14. Copy `/etc/munge/munge.key` from aiio1 to aiio2 (each install
+creates its own key, which gives "Invalid credential"). Without `File=` in `gres.conf`, Slurm ignores the GPUs
+("Ignoring file-less GPU") and marks the nodes invalid. Without slurmdbd, `sbatch` jobs stayed pending with
+`InvalidAccount` in our tests, so accounting is part of the setup. Enroot/Pyxis are concept only.
 
 ## License
 
