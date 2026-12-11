@@ -32,6 +32,7 @@ it only contains files that a published day actually uses.
 | `aiio1/tag06` | 6 | Power, cooling, building: `rack-rechner.py` (checks a rack of servers against the power and cooling budget, rack units and floor load; prints kW, BTU/h, weight and kg/m², the maximum number of servers per limit, and exits with 1 if a limit is exceeded; e.g. `python3 rack-rechner.py --server 4 --kw 10.2 --kg 130.45 --he 8 --budget-kw 42 --boden 1000` for four DGX H100). Fixed values from NVIDIA's DGX SuperPOD data center design guide: 48 U, empty rack 158 kg, footprint 600 × 1200 mm |
 | `aiio1/tag07` | 7 | Networks for AI workloads: `teigprobe.py` (ring all-reduce estimate: each GPU sends S × 2(n−1)/n; prints the factor, the data sent per GPU and the minimum time for a given gradient size, GPU count and bandwidth per GPU; exits with 1 or 2 on invalid input; e.g. `python3 teigprobe.py --gb 14 --gpus 8 --gbit 400` for a 7B model in FP16 on eight GPUs with one 400 Gb/s NIC each). Soft-RoCE (`rdma_rxe`), `iperf3` and `perftest` are Ubuntu packages and need no file from this repository |
 | `aiio1/tag08` | 8 | Fast network options and DPUs: `fattree.py` (sizes a two-tier, non-blocking fat-tree: leaf and spine switches and cables for a given number of GPU ports and switch radix; exits with 1 if the ports do not fit into two tiers or the input is invalid, 2 if `--ports` is missing; e.g. `python3 fattree.py --ports 1016` gives 32 leaf and 16 spine switches with 64-port switches, as in NVIDIA's DGX SuperPOD H100 reference architecture for four scalable units). The WireGuard tunnel, `openssl speed` and `ethtool` steps use Ubuntu packages and need no file from this repository; the WireGuard keys are generated in the lab and never stored here |
+| `aiio1/tag09` | 9 | Scaling, SuperPOD, on-prem vs. cloud: `checkpoint.py` (checkpoint size from parameters × bytes per parameter, default 16 for mixed-precision training with Adam, and the time training stands still while it is written at a given storage rate; e.g. `python3 checkpoint.py --mrd 70 --gbs 20` gives 1120 GB and 56 s) and `tco.py` (cost per *used* GPU hour of an owned server from purchase price, service life, power, PUE, electricity price and utilisation, compared with a cloud price per GPU hour, plus the break-even utilisation; all prices are your own assumptions). Both exit with 1 on invalid values and 2 if a required option is missing. The `fio` measurements use the Ubuntu package and need no file from this repository |
 
 The course text explains every file step by step; the files are not meant as a ready-made setup. You
 create and edit them yourself with `nano`, and this repository is there to compare. Comments and names
@@ -86,6 +87,10 @@ Day 8 (checked 2026-12-11): iperf3 3.16 · ethtool 6.7 · OpenSSL 3.0.13 (`opens
 Python 3.12.3 (standard library only). `fattree.py` returns the minimum number of switches for a non-blocking two-tier
 fat-tree; real reference architectures may plan extra spines for later growth (NVIDIA's table uses 16 spines for three
 scalable units, the formula gives 12). InfiniBand, Spectrum-X, NVLink Switch and BlueField DPUs are concept only.
+
+Day 9 (checked 2026-12-11): fio 3.36 · GNU units 2.23 · Python 3.12.3 (standard library only). The example prices
+used with `tco.py` in the book (EUR 300,000 per 8-GPU server, EUR 3 per cloud GPU hour) are assumptions for the
+exercise, not quotes. Storage guidelines and scalable units of the DGX SuperPOD are concept only.
 
 ## License
 
