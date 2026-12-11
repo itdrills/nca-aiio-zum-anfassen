@@ -1,10 +1,13 @@
-# NCA-AIIO hands-on – companion repository
+# AI Infrastructure and Operations: NCA-AIIO Exam Prep – companion repository
 
-Files for the course **NCA-AIIO hands-on** (German: *NCA-AIIO zum Anfassen*), a hands-on preparation for
-the **NVIDIA-Certified Associate: AI Infrastructure and Operations (NCA-AIIO)** exam.
+Files for the course **AI Infrastructure and Operations: NCA-AIIO Exam Prep** (German: *KI-Infrastruktur und
+-Betrieb: Vorbereitung auf die NCA-AIIO*; formerly *NCA-AIIO hands-on* / *NCA-AIIO zum Anfassen*) by ITDrills, a
+hands-on preparation for the **NVIDIA-Certified Associate: AI Infrastructure and Operations (NCA-AIIO)** exam.
 
-- Course (English): https://itdrills.com
-- Course (German): https://itdrills.de
+The course will be published soon on itdrills.de (German) and itdrills.com (English):
+
+- Course (English): `https://itdrills.com/books/nca-aiio` (link goes live with the course)
+- Course (German): `https://itdrills.de/buecher/nca-aiio` (link goes live with the course)
 
 The course needs no GPU. It runs on two Ubuntu 24.04 VMs and practises every exam domain with real
 tools: measuring CPU, memory and network, working out power, cooling and memory sizing from data
@@ -13,7 +16,35 @@ resources, and Kubernetes with NVIDIA's GPU Operator and DCGM exporter on simula
 (NVIDIA `nvml-mock`). What cannot be built in a lab is marked as "concept only" in the course and
 practised with calculations and exam-style questions.
 
-This course is not affiliated with NVIDIA and contains no official exam material.
+This course is not affiliated with or endorsed by NVIDIA and contains no official exam material.
+
+## Course overview
+
+| Day | Topic | Folders in this repository |
+|---|---|---|
+| 0 | Preparation: the site – two VMs, the tools and the lab network | `laptop/tag00`, `aiio1/tag00`, `aiio2/tag00` |
+| 1 | AI, ML, deep learning and why now | `aiio1/tag01` |
+| 2 | Training versus inference | `aiio1/tag02` |
+| 3 | The NVIDIA software stack | `aiio1/tag03` |
+| 4 | GPU versus CPU | `aiio1/tag04` |
+| 5 | A GPU server from the inside | `aiio1/tag05` |
+| 6 | Power, cooling, building | `aiio1/tag06` |
+| 7 | Networks for AI workloads | `aiio1/tag07` |
+| 8 | Fast network options and DPUs | `aiio1/tag08` |
+| 9 | Scaling – clusters, SuperPOD, on-prem versus cloud | `aiio1/tag09` |
+| 10 | Managing and monitoring the data centre | `aiio1/tag10`, `aiio2/tag10` |
+| 11 | Distributing jobs with Slurm | `aiio1/tag11` |
+| 12 | Distributing jobs with Kubernetes | `aiio1/tag12` |
+| 13 | Monitoring and sharing GPUs | `aiio1/tag13` |
+| 14 | Exam training and competition – the silent bakery | `aiio1/tag14` |
+| Appendix A | Cheat sheet: the lab, commands for each day, key figures with source, the exam domains | – |
+| Appendix B | Practice exam: 50 questions in 60 minutes, weighted like the exam domains | – |
+| Appendix C | Error catalogue: real error messages from the course with cause and fix | – |
+| Appendix D | Cleaning up and rebuilding the lab | – |
+
+When you are done, **Appendix D** shows what is installed where after Day 14, what does not survive a reboot (the
+Soft-RoCE device `rxe0` has to be created again), how to take the lab down in the reverse order of the build, and which
+days you need if you only want to rebuild one part. It needs no file from this repository.
 
 ## Layout
 
@@ -46,9 +77,11 @@ No keys or tokens are included. The only passwords are lab-only examples: `ofen-
 simulators (`aiio2/tag10/lan.conf`, and the htpasswd file you create) and `kontobuch-labor-11` for the Day 11
 Slurm accounting database (`aiio1/tag11/slurmdbd.conf`) – never reuse them anywhere real.
 
-## Versions (checked 2026-12-09)
+## Versions (checked 2026-12-11)
 
-Ubuntu 24.04.5 · Docker 29.1.3 (`docker.io`) · kind v0.33.0 · kubectl v1.37.4 · Helm v4.3.3 ·
+All versions below were installed and used in the course lab; each day notes when it was checked.
+
+Day 0 (checked 2026-12-09): Ubuntu 24.04.5 · Docker 29.1.3 (`docker.io`) · kind v0.33.0 · kubectl v1.37.4 · Helm v4.3.3 ·
 crane 0.22.1 · uv 0.13.13 · Python 3.12.3
 
 Day 1 (checked 2026-12-10): scikit-learn 1.10.0 · NumPy 2.5.5 (SciPy 1.18.1). Run the programs inside
